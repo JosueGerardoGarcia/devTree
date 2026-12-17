@@ -3,6 +3,7 @@ import slug from 'slug'
 import User from "../models/User.ts";
 import { checkPassowrd, hashPassword } from '../utils/auth.ts';
 import { handleError } from '../utils/handleCustomErrors.ts';
+import { generateJWT } from '../utils/jwt.ts';
 
 export const createAccount = async (req: Request, res: Response) => {
 
@@ -21,7 +22,7 @@ export const createAccount = async (req: Request, res: Response) => {
     await user.save();
 
     res.status(201).json({
-        msg: 'Servicio creado correctamente',
+        msg: 'Registro creado correctamente',
         status: 'Exitoso'
     });
 
@@ -43,8 +44,8 @@ export const login = async (req: Request, res: Response) => {
     }
     const isPasswordCorrect = await checkPassowrd(password, user.password);
     if (!isPasswordCorrect) res.status(401).json({ mesage: 'Credenciales invalidas' })
-
-    res.status(200).json({ message: 'Usuario autenticado' })
+    const token = generateJWT({ id: user.id });
+    res.status(200).send({ message: 'Usuario autenticado', token: token })
 }
 // Forma 1 de guardar usuarios
 // await User.create(req.body);
